@@ -22,20 +22,20 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy import optimize
 
 try:
     import cv2
-    import pyrealsense2 as rs
 except ImportError as exc:  # pragma: no cover - 运行时依赖检查
-    print(f"[ERROR] 需要依赖: {exc}. 请安装 pyrealsense2 和 opencv-contrib-python")
+    print(f"[ERROR] 需要依赖: {exc}. 请安装 opencv-contrib-python")
     sys.exit(1)
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from robot.robot_com import RobotSerialCom  # type: ignore
+from cam.d435i import D435iCamera
+from robot.robot_com import RobotSerialCom
+from eye_hand_cal.transform import calibrate_svd
 
 # HOME 位姿 (mm, 度)
 HOME_POSE = np.array([214.50, 0.00, 332.00, -0.00, 90.00, 0.00], dtype=float)
@@ -104,63 +104,6 @@ def pose_to_rt(pose: Pose) -> Tuple[np.ndarray, np.ndarray]:
     return R, t
 
 
-def get_camera_intrinsics(
-    profile: rs.video_stream_profile,
-) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    拿到相机内参
-    """
-    intr = profile.get_intrinsics()
-    K = np.array(
-        [
-            [intr.fx, 0, intr.ppx],
-            [0, intr.fy, intr.ppy],
-            [0, 0, 1],
-        ],
-        dtype=float,
-    )
-    dist = np.array(intr.coeffs, dtype=float)
-    return K, dist
-
-
-def detect_aruco_pose(
-    color_image: np.ndarray,
-    K: np.ndarray,
-    dist: np.ndarray,
-    aruco_dict,
-    detector_params,
-    marker_size: float,
-    target_id: int,
-) -> Optional[Tuple[np.ndarray, np.ndarray]]:
-    corners, ids, _ = cv2.aruco.detectMarkers(color_image, aruco_dict, parameters=detector_params)
-    if ids is None:
-        return None
-    ids = ids.flatten()
-    if target_id not in ids:
-        return None
-    idx = int(np.where(ids == target_id)[0][0])
-    rvecs, tvecs, _ = cv2.aruco.estimatePoseSingleMarkers(
-        [corners[idx]], marker_size, K, dist
-    )
-    if rvecs is None or tvecs is None:
-        return None
-    R, _ = cv2.Rodrigues(rvecs[0])
-    t = tvecs[0].reshape(3, 1)
-    return R, t
-
-
-def setup_realsense(width: int, height: int, fps: int, serial: Optional[str] = None):
-    pipeline = rs.pipeline()
-    config = rs.config()
-    if serial:
-        config.enable_device(serial)
-    config.enable_stream(rs.stream.color, width, height, rs.format.bgr8, fps)
-    profile = pipeline.start(config)
-    color_profile = profile.get_stream(rs.stream.color).as_video_stream_profile()
-    K, dist = get_camera_intrinsics(color_profile)
-    return pipeline, K, dist
-
-
 def random_pose_around_home(
     rng: np.random.Generator, xyz_range: float, ori_jitter_deg: float
 ) -> np.ndarray:
@@ -169,104 +112,6 @@ def random_pose_around_home(
     if ori_jitter_deg > 0:
         pose[3:] += rng.uniform(-ori_jitter_deg, ori_jitter_deg, size=3)
     return pose
-
-
-# ======= SVD 刚性变换求解 (来自 Nghia Ho) =======
-def get_rigid_transform(A: np.ndarray, B: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    使用 SVD 求解从点集 A 到点集 B 的刚性变换 (R, t)。
-    即 B ≈ R @ A + t
-    
-    Args:
-        A: (N, 3) 源点集
-        B: (N, 3) 目标点集
-    Returns:
-        R: (3, 3) 旋转矩阵
-        t: (3,) 平移向量
-    """
-    assert len(A) == len(B)
-    N = A.shape[0]
-    centroid_A = np.mean(A, axis=0)
-    centroid_B = np.mean(B, axis=0)
-    AA = A - np.tile(centroid_A, (N, 1))
-    BB = B - np.tile(centroid_B, (N, 1))
-    H = np.dot(np.transpose(AA), BB)
-    U, S, Vt = np.linalg.svd(H)
-    R = np.dot(Vt.T, U.T)
-    if np.linalg.det(R) < 0:  # 反射情况
-        Vt[2, :] *= -1
-        R = np.dot(Vt.T, U.T)
-    t = np.dot(-R, centroid_A.T) + centroid_B.T
-    return R, t
-
-
-def compute_transform_error(
-    measured_pts: np.ndarray,
-    observed_pts: np.ndarray,
-    z_scale: float,
-) -> Tuple[float, np.ndarray]:
-    """
-    计算刚性变换误差（RMSE），同时返回变换矩阵。
-    
-    Args:
-        measured_pts: (N, 3) 基坐标系下的点（末端位置）
-        observed_pts: (N, 3) 相机坐标系下的点（ArUco 位置）
-        z_scale: 深度缩放因子
-    Returns:
-        rmse: 均方根误差
-        T_base2cam: (4, 4) base→camera 变换矩阵
-    """
-    scaled_observed = observed_pts.copy()
-    scaled_observed[:, 2] *= z_scale
-    
-    R, t = get_rigid_transform(measured_pts, scaled_observed)
-    t = t.reshape(3, 1)
-    
-    T_base2cam = np.eye(4)
-    T_base2cam[:3, :3] = R
-    T_base2cam[:3, 3] = t.ravel()
-    
-    # 计算误差
-    registered_pts = np.dot(R, np.transpose(measured_pts)) + np.tile(t, (1, measured_pts.shape[0]))
-    error = np.transpose(registered_pts) - scaled_observed
-    error = np.sum(np.multiply(error, error))
-    rmse = np.sqrt(error / measured_pts.shape[0])
-    
-    return rmse, T_base2cam
-
-
-def calibrate_svd(
-    measured_pts: np.ndarray,
-    observed_pts: np.ndarray,
-    optimize_z_scale: bool = True,
-) -> Tuple[np.ndarray, np.ndarray, float, float]:
-    """
-    使用 SVD 求解 base→camera 变换，可选优化深度缩放。
-    
-    Args:
-        measured_pts: (N, 3) 基坐标系下的点
-        observed_pts: (N, 3) 相机坐标系下的点
-        optimize_z_scale: 是否优化深度缩放因子
-    Returns:
-        T_base2cam: (4, 4) base→camera 变换矩阵
-        T_cam2base: (4, 4) camera→base 变换矩阵
-        z_scale: 深度缩放因子
-        rmse: 均方根误差
-    """
-    if optimize_z_scale:
-        def error_func(z_scale):
-            rmse, _ = compute_transform_error(measured_pts, observed_pts, z_scale[0])
-            return rmse
-        
-        result = optimize.minimize(error_func, np.array([1.0]), method='Nelder-Mead')
-        z_scale = result.x[0]
-    else:
-        z_scale = 1.0
-    
-    rmse, T_base2cam = compute_transform_error(measured_pts, observed_pts, z_scale)
-    T_cam2base = np.linalg.inv(T_base2cam)
-    
-    return T_base2cam, T_cam2base, z_scale, rmse
 
 
 def save_result(
@@ -307,12 +152,19 @@ def save_result(
 
 def run(args: argparse.Namespace) -> int:
     rng = np.random.default_rng()
-    aruco_dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_5X5_250)
-    detector_params = cv2.aruco.DetectorParameters_create()
 
-    pipeline, K, dist = setup_realsense(
-        width=args.width, height=args.height, fps=args.fps, serial=args.camera_serial
+    # 使用封装的 D435i 相机类
+    camera = D435iCamera(
+        color_width=args.width,
+        color_height=args.height,
+        color_fps=args.fps,
+        depth_width=args.width,
+        depth_height=args.height,
+        depth_fps=args.fps,
+        serial=args.camera_serial,
+        align_to_color=False,  # 标定只需要彩色流
     )
+    camera.start()
     print(f"[INFO] RealSense 彩色流已启动 {args.width}x{args.height}@{args.fps}")
 
     com = RobotSerialCom(port=args.port, baud=args.baud, timeout=args.timeout)
@@ -327,6 +179,7 @@ def run(args: argparse.Namespace) -> int:
         print(f"[ERROR] !HOME 在 {args.home_wait}s 内无回应，退出")
         com.write_line("!DISABLE")
         com.stop()
+        camera.stop()
         return 1
     print(f"[INFO] HOME 响应: {home_resp}")
     time.sleep(1.0)
@@ -354,17 +207,12 @@ def run(args: argparse.Namespace) -> int:
             # 连续尝试多帧检测 ArUco
             cam_result = None
             for _ in range(args.detect_retries):
-                frames = pipeline.wait_for_frames()
-                color_frame = frames.get_color_frame()
-                if not color_frame:
+                color_image = camera.get_color_frame()
+                if color_image is None:
                     continue
-                color_image = np.asanyarray(color_frame.get_data())
-                cam_result = detect_aruco_pose(
+                cam_result = camera.detect_aruco(
                     color_image,
-                    K,
-                    dist,
-                    aruco_dict,
-                    detector_params,
+                    aruco_dict_type=cv2.aruco.DICT_5X5_250,
                     marker_size=args.marker_size,
                     target_id=args.marker_id,
                 )
@@ -377,14 +225,12 @@ def run(args: argparse.Namespace) -> int:
                 continue
 
             # 末端位置 (m) + ArUco 相对末端的偏移 = ArUco 在基坐标系下的位置
-            # 注意：如果 ArUco 相对末端有旋转偏移，需要用旋转矩阵变换，这里假设偏移是在基坐标系下的简单平移
             R_b2g, t_b2g = pose_to_rt(base_pose)
             # ArUco 在基坐标系下的位置 = 末端位置 + R_base2gripper @ marker_offset_in_gripper
-            # 如果 marker_offset 是在末端坐标系下定义的：
             marker_pos_base = base_pose.position + R_b2g @ marker_offset
             
             # ArUco 在相机坐标系下的位置
-            _, t_c = cam_result
+            _, t_c, _ = cam_result
             marker_pos_cam = t_c.ravel()
 
             measured_pts.append(marker_pos_base)
@@ -396,7 +242,7 @@ def run(args: argparse.Namespace) -> int:
             )
 
     finally:
-        pipeline.stop()
+        camera.stop()
         com.write_line("!DISABLE")
         com.stop()
         print("[INFO] 已停止串口与相机")
@@ -447,7 +293,7 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--baud", type=int, default=115200, help="波特率")
     parser.add_argument("--timeout", type=float, default=1.0, help="串口读超时秒")
     parser.add_argument("--samples", type=int, default=30, help="采样点数量")
-    parser.add_argument("--xyz-range", type=float, default=30.0, help="HOME 周围随机平移范围，单位 mm")
+    parser.add_argument("--xyz-range", type=float, default=60.0, help="HOME 周围随机平移范围，单位 mm")
     parser.add_argument("--ori-jitter-deg", type=float, default=5.0, help="姿态抖动范围 (度)")
     parser.add_argument("--wait-move", type=float, default=3.0, help="发送目标后等待收敛秒数")
     parser.add_argument("--home-wait", type=float, default=20.0, help="!HOME 最长等待秒数")
@@ -459,8 +305,7 @@ def build_argparser() -> argparse.ArgumentParser:
         "--marker-offset",
         type=float,
         nargs=3,
-        # default=[0.022, 0.0, -0.015],
-        default=[0,0,0],
+        default=[0.02, 0, -0.0368],
         help="ArUco 相对末端的偏移 (m)，在末端坐标系下 [x, y, z]",
     )
     parser.add_argument("--camera-serial", type=str, default=None, help="指定 RealSense 序列号(可选)")

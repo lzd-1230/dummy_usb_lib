@@ -128,7 +128,7 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--port", default="/dev/ttyACM0", help="机械臂串口设备路径")
     parser.add_argument("--baud", type=int, default=115200, help="波特率")
     parser.add_argument("--timeout", type=float, default=1.0, help="串口读超时秒")
-    parser.add_argument("--distance", type=float, default=30.0, help="每个轴移动的距离 (mm)")
+    parser.add_argument("--distance", type=float, default=50.0, help="每个轴移动的距离 (mm)")
     parser.add_argument("--wait-move", type=float, default=3.0, help="移动后等待稳定的时间 (秒)")
     parser.add_argument("--home-wait", type=float, default=20.0, help="!HOME 最长等待秒数")
     return parser

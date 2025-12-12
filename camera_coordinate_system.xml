@@ -1,0 +1,191 @@
+<mxfile host="app.diagrams.net" modified="2025-12-12T00:00:00.000Z" agent="5.0" version="22.1.11" etag="generated" type="device">
+  <diagram name="相机坐标系统" id="camera_coordinate_system">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- 相机坐标系平面 (左侧) -->
+        <mxCell id="2" value="" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;rotation=0;fillColor=#dae8fc;strokeColor=#6c8ebf;opacity=40;" vertex="1" parent="1">
+          <mxGeometry x="150" y="150" width="200" height="250" as="geometry" />
+        </mxCell>
+        
+        <!-- 像素坐标系平面 (右侧) -->
+        <mxCell id="3" value="" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;rotation=0;fillColor=#d5e8d4;strokeColor=#82b366;opacity=40;" vertex="1" parent="1">
+          <mxGeometry x="550" y="200" width="200" height="250" as="geometry" />
+        </mxCell>
+        
+        <!-- 小孔成像模型标注 -->
+        <mxCell id="4" value="小孔成像模型" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="520" y="120" width="120" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- 相机坐标系标注 -->
+        <mxCell id="5" value="相机坐标系平面" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="190" y="110" width="120" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- 像素坐标系标注 -->
+        <mxCell id="6" value="像素平面" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="590" y="160" width="120" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- 光心 O -->
+        <mxCell id="7" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="395" y="280" width="10" height="10" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="8" value="O" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="375" y="255" width="30" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- 相机坐标系上的点 P' -->
+        <mxCell id="9" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#ff0000;" vertex="1" parent="1">
+          <mxGeometry x="235" y="220" width="8" height="8" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="10" value="P'" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#ff0000;" vertex="1" parent="1">
+          <mxGeometry x="245" y="210" width="25" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 像素平面上的点 p -->
+        <mxCell id="11" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0000ff;" vertex="1" parent="1">
+          <mxGeometry x="635" y="315" width="8" height="8" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="12" value="p" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#0000ff;" vertex="1" parent="1">
+          <mxGeometry x="645" y="305" width="20" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 光心O' 在像素平面上的投影 -->
+        <mxCell id="13" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="595" y="330" width="8" height="8" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="14" value="O'" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="575" y="335" width="25" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 世界坐标系中的点 P -->
+        <mxCell id="15" value="" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#00ff00;" vertex="1" parent="1">
+          <mxGeometry x="850" y="350" width="10" height="10" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="16" value="P" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1;fontColor=#00ff00;" vertex="1" parent="1">
+          <mxGeometry x="860" y="340" width="25" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 光线: P' -> O -->
+        <mxCell id="17" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#ff0000;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="243" y="224" as="sourcePoint" />
+            <mxPoint x="395" y="285" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- 光线: O -> p -->
+        <mxCell id="18" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#0000ff;dashed=1;dashPattern=8 8;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="405" y="285" as="sourcePoint" />
+            <mxPoint x="635" y="319" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- 光线: p -> P (延长线) -->
+        <mxCell id="19" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#d79b00;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="643" y="319" as="sourcePoint" />
+            <mxPoint x="850" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- 相机坐标系 x, y 轴 -->
+        <mxCell id="20" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#000000;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="170" y="380" as="sourcePoint" />
+            <mxPoint x="250" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="21" value="x" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="250" y="365" width="20" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="22" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#000000;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="170" y="380" as="sourcePoint" />
+            <mxPoint x="170" y="300" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="23" value="y" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="145" y="280" width="20" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 像素坐标系 x, y 轴 -->
+        <mxCell id="24" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#000000;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="570" y="430" as="sourcePoint" />
+            <mxPoint x="650" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="25" value="x" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="650" y="415" width="20" height="20" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="26" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=2;strokeColor=#000000;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="570" y="430" as="sourcePoint" />
+            <mxPoint x="570" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="27" value="y" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="545" y="330" width="20" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 世界坐标系 O-x-y-z -->
+        <mxCell id="28" value="相机坐标系 O-x-y-z" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="780" y="480" width="160" height="30" as="geometry" />
+        </mxCell>
+        
+        <!-- 世界坐标系箭头 -->
+        <mxCell id="29" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=3;strokeColor=#000000;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="750" y="470" as="sourcePoint" />
+            <mxPoint x="850" y="550" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <mxCell id="30" value="z" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=14;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="850" y="545" width="25" height="25" as="geometry" />
+        </mxCell>
+        
+        <!-- 焦距 f 标注 -->
+        <mxCell id="31" value="f" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontStyle=1;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="490" y="265" width="20" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 焦距标注线 -->
+        <mxCell id="32" value="" style="endArrow=none;html=1;rounded=0;strokeWidth=1;strokeColor=#666666;dashed=1;dashPattern=4 4;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="400" y="285" as="sourcePoint" />
+            <mxPoint x="595" y="334" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        
+        <!-- 川孔 -->
+        <mxCell id="33" value="针孔" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="390" y="295" width="40" height="20" as="geometry" />
+        </mxCell>
+        
+        <!-- 光轴 -->
+        <mxCell id="34" value="光轴" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="500" y="330" width="40" height="20" as="geometry" />
+        </mxCell>
+        
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
