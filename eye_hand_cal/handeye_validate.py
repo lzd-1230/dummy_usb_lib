@@ -291,7 +291,8 @@ def build_argparser() -> argparse.ArgumentParser:
         "--offset",
         type=float,
         nargs=3,
-        default=[0.0, 0.0, 0.10],
+        # default=[0.022, 0.0, -0.015],
+        default=[0,0,0],
         help="末端相对 marker 的期望偏移 (m) ，在 base 坐标系下",
     )
     parser.add_argument("--alpha", type=float, default=0.3, help="平滑系数 [0,1]")

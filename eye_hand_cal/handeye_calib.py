@@ -459,7 +459,8 @@ def build_argparser() -> argparse.ArgumentParser:
         "--marker-offset",
         type=float,
         nargs=3,
-        default=[0.022, 0.0, -0.015],
+        # default=[0.022, 0.0, -0.015],
+        default=[0,0,0],
         help="ArUco 相对末端的偏移 (m)，在末端坐标系下 [x, y, z]",
     )
     parser.add_argument("--camera-serial", type=str, default=None, help="指定 RealSense 序列号(可选)")

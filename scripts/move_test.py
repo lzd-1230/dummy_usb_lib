@@ -6,12 +6,13 @@
   conda activate base
   python scripts/move_test.py --cmd '!RESET' --port /dev/ttyACM0 --baud 115200
   仅查询当前位置：python scripts/move_test.py -c '' --port /dev/ttyACM0
+  移动到指定位姿(笛卡尔)：python scripts/move_test.py -c '214.50 0.00 332.00 0.00 90.00 0.00'
 """
 
 import argparse
 import sys
 import time
-from typing import Optional
+from typing import List, Optional, Tuple
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,13 +31,28 @@ def wait_reply(com: RobotSerialCom, timeout: float) -> Optional[str]:
     return None
 
 
+def parse_pose_values(cmd: str) -> Tuple[bool, Optional[List[float]]]:
+    """
+    尝试将命令解析为 6 个浮点数（笛卡尔位姿：X,Y,Z,A,B,C）。
+    返回 (is_pose_cmd, pose_values)
+    """
+    parts = cmd.replace(",", " ").split()
+    if len(parts) != 6:
+        return False, None
+    try:
+        values = [float(x) for x in parts]
+        return True, values
+    except ValueError:
+        return False, None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Send action command then query #GETLPOS")
     parser.add_argument(
         "-c",
         "--cmd",
         default="",
-        help="动作命令，如 !RESET / !HOME；为空字符串时仅查询当前位置",
+        help="动作命令，如 !RESET / !HOME；6个浮点数时使用@命令移动到笛卡尔位姿；为空时仅查询当前位置",
     )
     parser.add_argument("--port", default="/dev/ttyACM0", help="串口设备路径")
     parser.add_argument("--baud", type=int, default=115200, help="波特率")
@@ -51,14 +67,34 @@ def main() -> int:
     try:
         cmd = args.cmd.strip()
         if cmd:
-            print(f"[ACTION] 发送命令: {cmd}")
-            com.write_line(cmd)
-            resp = wait_reply(com, timeout=args.wait)
-            if resp:
-                print(f"[ACTION] 收到回应: {resp}")
+            # 检查是否是 6 个浮点数（笛卡尔位姿）
+            is_pose_cmd, pose_values = parse_pose_values(cmd)
+            if is_pose_cmd and pose_values is not None:
+                # 先发送 !START 启用机械臂
+                print("[MOVE] 发送 !START 启用机械臂...")
+                com.write_line("!START")
+                time.sleep(0.2)
+                # 构造 @ 命令（笛卡尔空间）
+                move_cmd = "@" + ",".join(f"{v:.3f}" for v in pose_values)
+                print(f"[MOVE] 检测到位姿: {pose_values}")
+                print(f"[MOVE] 发送命令: {move_cmd}")
+                com.write_line(move_cmd)
+                resp = wait_reply(com, timeout=args.wait)
+                if resp:
+                    print(f"[MOVE] 收到回应: {resp}")
+                else:
+                    print(f"[MOVE] {args.wait}s 内未收到回应，退出")
+                    return 1
             else:
-                print(f"[ACTION] {args.wait}s 内未收到回应，退出")
-                return 1
+                # 普通命令
+                print(f"[ACTION] 发送命令: {cmd}")
+                com.write_line(cmd)
+                resp = wait_reply(com, timeout=args.wait)
+                if resp:
+                    print(f"[ACTION] 收到回应: {resp}")
+                else:
+                    print(f"[ACTION] {args.wait}s 内未收到回应，退出")
+                    return 1
         else:
             print("[ACTION] 未提供动作命令，直接查询当前位置")
 
